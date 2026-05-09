@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibe — Social Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-logo">🌊 Vibe</div>
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">Explore</a>
+        <a href="#">Notifications</a>
+        <a href="#">Profile</a>
+      </div>
+      <div class="nav-avatar">AJ</div>
+    </div>
+  </nav>
+
+  <!-- Layout -->
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-avatar">AJ</div>
+        <div class="sidebar-name">Alex Johnson</div>
+        <div class="sidebar-handle">@alexj</div>
+        <div class="sidebar-stats">
+          <div><strong>248</strong><span>posts</span></div>
+          <div><strong>1.4k</strong><span>followers</span></div>
+          <div><strong>312</strong><span>following</span></div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-section-title">Trending</div>
+        <ul class="trending-list">
+          <li>#AIArt</li>
+          <li>#Photography</li>
+          <li>#MidjourneyV7</li>
+          <li>#Travel2026</li>
+          <li>#ChatGPT</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Feed -->
+    <main class="feed" id="feed">
+
+      <!-- ── POST 1 — NORMAL ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#7c5cbf">MR</div>
+          <div class="post-meta">
+            <span class="username">Maya Rivera</span>
+            <span class="handle">@mayarivera · 2h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">Golden hour at the lake today. Sometimes you just need to sit and breathe. 🌅</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600&q=80" alt="Lake at golden hour" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 312</button>
+          <button class="reaction-btn">💬 24</button>
+          <button class="reaction-btn">🔁 18</button>
+        </div>
+      </article>
+
+      <!-- ── POST 2 — AI ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#e25c3b">TK</div>
+          <div class="post-meta">
+            <span class="username">TechKreator</span>
+            <span class="handle">@techkreator · 3h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">Just generated this fantasy castle using Midjourney v6 prompt! The lighting is insane 🏰✨ #AIArt #Midjourney</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80" alt="Fantasy AI castle" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 1.2k</button>
+          <button class="reaction-btn">💬 89</button>
+          <button class="reaction-btn">🔁 203</button>
+        </div>
+      </article>
+
+      <!-- ── POST 3 — NORMAL ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#2e86ab">JL</div>
+          <div class="post-meta">
+            <span class="username">Jamie Lee</span>
+            <span class="handle">@jamielee · 5h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">My sourdough game is getting serious. Third attempt and it actually rose this time! 🍞🎉</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80" alt="Sourdough bread" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 87</button>
+          <button class="reaction-btn">💬 14</button>
+          <button class="reaction-btn">🔁 5</button>
+        </div>
+      </article>
+
+      <!-- ── POST 4 — AI ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#ff6b6b">SV</div>
+          <div class="post-meta">
+            <span class="username">SynthVision</span>
+            <span class="handle">@synthvision · 6h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">This AI generated portrait took me 4 hours of prompting in ChatGPT + DALL·E 3. Worth every second 🤖🎨 #AIGenerated #DigitalArt</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600&q=80" alt="AI generated portrait" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 4.5k</button>
+          <button class="reaction-btn">💬 342</button>
+          <button class="reaction-btn">🔁 891</button>
+        </div>
+      </article>
+
+      <!-- ── POST 5 — NORMAL ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#20bf6b">PD</div>
+          <div class="post-meta">
+            <span class="username">Pedro Díaz</span>
+            <span class="handle">@pedrodiaz · 8h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">Morning run through the park. 10k done. Body said no, mind said yes. 💪🌿</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80" alt="Morning run in park" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 203</button>
+          <button class="reaction-btn">💬 31</button>
+          <button class="reaction-btn">🔁 12</button>
+        </div>
+      </article>
+
+      <!-- ── POST 6 — AI ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#a55eea">NX</div>
+          <div class="post-meta">
+            <span class="username">NexaCreative</span>
+            <span class="handle">@nexacreative · 10h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">Stable Diffusion + ControlNet workflow I've been refining for months. Full AI pipeline, no real photos used! Drop a 🔥 if you want the prompt. #StableDiffusion #AIArt #Generated</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1525438160292-a4a860951216?w=600&q=80" alt="Stable Diffusion artwork" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 7.1k</button>
+          <button class="reaction-btn">💬 512</button>
+          <button class="reaction-btn">🔁 1.4k</button>
+        </div>
+      </article>
+
+      <!-- ── POST 7 — NORMAL ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#f7b731">CS</div>
+          <div class="post-meta">
+            <span class="username">Chloe Sun</span>
+            <span class="handle">@chloesun · 12h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">Found a hidden cat café in Tokyo. I am never leaving. 🐱☕ 3 coffees and 12 cat photos later...</p>
+          <div class="post-image-wrap">
+            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=80" alt="Cat café Tokyo" loading="lazy">
+          </div>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 1.8k</button>
+          <button class="reaction-btn">💬 147</button>
+          <button class="reaction-btn">🔁 89</button>
+        </div>
+      </article>
+
+      <!-- ── POST 8 — AI text-only ── -->
+      <article class="post">
+        <div class="post-header">
+          <div class="avatar" style="background:#3867d6">AW</div>
+          <div class="post-meta">
+            <span class="username">AIWatcher</span>
+            <span class="handle">@aiwatcher · 14h</span>
+          </div>
+          <div class="post-options">···</div>
+        </div>
+        <div class="post-body">
+          <p class="caption">I asked ChatGPT to write my entire quarterly report and my boss said it was the best one I've ever submitted. The future is now lol 😭 #ChatGPT #OpenAI #AITools</p>
+        </div>
+        <div class="post-footer">
+          <button class="reaction-btn">❤️ 924</button>
+          <button class="reaction-btn">💬 208</button>
+          <button class="reaction-btn">🔁 445</button>
+        </div>
+      </article>
+
+      <!-- Load more -->
+      <div class="load-more-wrap">
+        <button class="load-more-btn" id="loadMoreBtn">
+          <span>Load More Posts</span>
+          <span class="load-more-arrow">↓</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Right sidebar -->
+    <aside class="right-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-section-title">Who to Follow</div>
+        <div class="follow-list">
+          <div class="follow-item">
+            <div class="avatar sm" style="background:#e91e8c">PX</div>
+            <div class="follow-info">
+              <span class="username">PixelDreams</span>
+              <span class="handle">@pixeldreams</span>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+          <div class="follow-item">
+            <div class="avatar sm" style="background:#00897b">NR</div>
+            <div class="follow-info">
+              <span class="username">Nadia R.</span>
+              <span class="handle">@nadiar</span>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+          <div class="follow-item">
+            <div class="avatar sm" style="background:#ff6a00">KM</div>
+            <div class="follow-info">
+              <span class="username">KritMaker</span>
+              <span class="handle">@kritmaker</span>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-card despamify-notice" id="despamifyNotice">
+        <div class="notice-icon">🛡️</div>
+        <div class="notice-title">Despamify Active</div>
+        <div class="notice-sub">Install the extension to filter AI content automatically.</div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

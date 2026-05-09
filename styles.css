@@ -1,0 +1,123 @@
+/* ============================================================
+   Despamify — styles.css (injected into pages)
+   ============================================================ */
+
+/* ── Blurred image wrapper ─────────────────────────────────── */
+.despamify-img-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.despamify-blurred {
+  filter: blur(10px) brightness(0.7) !important;
+  transform: scale(1.05) !important;
+  transition: filter 0.4s ease, transform 0.4s ease !important;
+  cursor: pointer !important;
+}
+
+.despamify-blurred:hover {
+  filter: blur(0px) brightness(1) !important;
+  transform: scale(1) !important;
+}
+
+/* ── AI Detected overlay ───────────────────────────────────── */
+.despamify-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  border-radius: 8px;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.despamify-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #ff6a00, #ee0979);
+  color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(255, 106, 0, 0.5);
+  animation: despamify-pulse 2s ease-in-out infinite;
+}
+
+.despamify-badge-icon {
+  font-size: 16px;
+  animation: despamify-spin 4s linear infinite;
+}
+
+@keyframes despamify-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(255, 106, 0, 0.5); }
+  50%       { box-shadow: 0 4px 32px rgba(255, 106, 0, 0.9); }
+}
+
+@keyframes despamify-spin {
+  0%   { transform: rotate(0deg);   }
+  25%  { transform: rotate(-15deg); }
+  75%  { transform: rotate(15deg);  }
+  100% { transform: rotate(0deg);   }
+}
+
+.despamify-hint {
+  margin: 8px 0 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.04em;
+}
+
+/* ── Post-level badge ──────────────────────────────────────── */
+.despamify-post-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ff6a00;
+  background: rgba(255, 106, 0, 0.1);
+  border: 1px solid rgba(255, 106, 0, 0.3);
+  border-radius: 50px;
+  padding: 4px 12px;
+  margin-top: 8px;
+  letter-spacing: 0.04em;
+}
+
+/* ── Highlight mode ────────────────────────────────────────── */
+.despamify-highlight {
+  outline: 2px solid #ff6a00 !important;
+  outline-offset: 3px;
+  border-radius: 12px;
+  position: relative;
+}
+
+.despamify-highlight-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f0a500;
+  background: rgba(240, 165, 0, 0.1);
+  border: 1px solid rgba(240, 165, 0, 0.3);
+  border-radius: 50px;
+  padding: 4px 12px;
+  margin-top: 8px;
+}

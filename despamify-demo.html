@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Despamify — Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f0f2f5;--surface:#fff;--border:#e4e6ea;
+  --text:#1c1e21;--muted:#65676b;--orange:#ff6a00;--radius:14px;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Nav ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:32px}
+.nav-logo{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--text);white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:4px;flex:1}
+.nav-links a{padding:8px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:background .15s,color .15s}
+.nav-links a:hover,.nav-links a:first-child{background:var(--bg);color:var(--text)}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff6a00,#ee0979);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── Layout ── */
+.layout{max-width:1100px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:220px 1fr 220px;gap:24px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar,.right-sidebar{display:none}}
+
+/* ── Sidebars ── */
+.sidebar,.right-sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:72px}
+.sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.sidebar-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.sidebar-name{text-align:center;font-weight:600;font-size:15px}
+.sidebar-handle{text-align:center;font-size:13px;color:var(--muted);margin-bottom:14px}
+.sidebar-stats{display:flex;justify-content:space-around;border-top:1px solid var(--border);padding-top:14px}
+.sidebar-stats div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sidebar-stats strong{font-size:16px;font-weight:700}
+.sidebar-stats span{font-size:11px;color:var(--muted)}
+.sidebar-section-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px}
+.trending-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.trending-list li{font-size:14px;font-weight:500;color:#1877f2;cursor:pointer;padding:3px 0}
+.trending-list li:hover{color:var(--orange)}
+
+/* ── Feed ── */
+.feed{display:flex;flex-direction:column;gap:16px}
+
+/* ── Post ── */
+.post{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s,transform .2s;animation:fadeUp .4s ease both}
+.post:hover{box-shadow:0 4px 24px rgba(0,0,0,.08);transform:translateY(-1px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.post-header{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.avatar{width:42px;height:42px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar.sm{width:34px;height:34px;font-size:12px}
+.post-meta{display:flex;flex-direction:column;gap:2px;flex:1}
+.username{font-size:14px;font-weight:600;color:var(--text)}
+.handle{font-size:12px;color:var(--muted)}
+.post-options{font-size:20px;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:50%;line-height:1}
+.post-options:hover{background:var(--bg)}
+.post-body{padding:12px 16px}
+.caption{font-size:14px;line-height:1.6;color:var(--text);margin-bottom:12px}
+.post-image-wrap{width:100%;border-radius:10px;overflow:hidden;background:#f0f0f0}
+.post-image-wrap img{width:100%;display:block;max-height:400px;object-fit:cover}
+.post-footer{display:flex;gap:4px;padding:8px 12px 12px;border-top:1px solid var(--border);margin-top:10px}
+.reaction-btn{flex:1;padding:8px 4px;border:none;background:transparent;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.reaction-btn:hover{background:var(--bg);color:var(--text)}
+
+/* ── Load more ── */
+.load-more-wrap{display:flex;justify-content:center;padding:8px 0 16px}
+.load-more-btn{display:flex;align-items:center;gap:8px;padding:12px 28px;background:var(--surface);border:1.5px solid var(--border);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;transition:all .2s}
+.load-more-btn:hover{border-color:var(--orange);color:var(--orange);box-shadow:0 4px 16px rgba(255,106,0,.15)}
+.load-more-btn:disabled{opacity:.5;pointer-events:none}
+
+/* ── Skeleton ── */
+.skeleton-post{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;animation:fadeUp .4s ease both}
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.skel-avatar{width:42px;height:42px;border-radius:50%}
+.skel-meta{flex:1;display:flex;flex-direction:column;gap:6px}
+.skel-name{height:14px;width:40%}
+.skel-handle{height:12px;width:25%}
+.skel-caption{height:14px;margin-bottom:8px}
+.skel-caption-short{height:14px;width:60%;margin-bottom:14px}
+.skel-image{height:260px;border-radius:10px}
+
+/* ── Right sidebar ── */
+.follow-list{display:flex;flex-direction:column;gap:12px}
+.follow-item{display:flex;align-items:center;gap:10px}
+.follow-info{flex:1;display:flex;flex-direction:column;gap:1px}
+.follow-btn{padding:5px 14px;border-radius:50px;border:1.5px solid #1877f2;background:transparent;color:#1877f2;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.follow-btn:hover{background:#1877f2;color:#fff}
+
+/* ============================================================
+   DESPAMIFY — Injected styles
+   ============================================================ */
+.despamify-img-wrapper{position:relative;display:inline-block;width:100%;overflow:hidden;border-radius:8px;cursor:pointer}
+.despamify-blurred{filter:blur(10px) brightness(.7);transform:scale(1.05);transition:filter .4s ease,transform .4s ease;width:100%;display:block}
+.despamify-img-wrapper:hover .despamify-blurred{filter:blur(0) brightness(1);transform:scale(1)}
+.despamify-img-wrapper:hover .despamify-overlay{opacity:0;pointer-events:none}
+.despamify-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);border-radius:8px;transition:opacity .35s ease;pointer-events:none;z-index:10}
+.despamify-badge{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff6a00,#ee0979);color:#fff;font-family:'Syne',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border-radius:50px;box-shadow:0 4px 20px rgba(255,106,0,.5);animation:ds-pulse 2s ease-in-out infinite}
+.despamify-badge-icon{font-size:16px;animation:ds-wobble 2s ease-in-out infinite}
+@keyframes ds-pulse{0%,100%{box-shadow:0 4px 20px rgba(255,106,0,.5)}50%{box-shadow:0 4px 32px rgba(255,106,0,.9)}}
+@keyframes ds-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+.despamify-hint{margin:8px 0 0;font-family:'DM Sans',system-ui,sans-serif;font-size:11px;color:rgba(255,255,255,.75);letter-spacing:.04em}
+.despamify-post-badge{display:inline-flex;align-items:center;gap:5px;font-family:'DM Sans',system-ui,sans-serif;font-size:11px;font-weight:600;color:#ff6a00;background:rgba(255,106,0,.1);border:1px solid rgba(255,106,0,.3);border-radius:50px;padding:4px 12px;margin-top:8px;letter-spacing:.04em}
+.despamify-highlight{outline:2px solid #ff6a00!important;outline-offset:3px;border-radius:12px;position:relative}
+.despamify-highlight-badge{display:inline-flex;align-items:center;gap:5px;font-family:'DM Sans',system-ui,sans-serif;font-size:11px;font-weight:600;color:#f0a500;background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.3);border-radius:50px;padding:4px 12px;margin-top:8px}
+
+/* ============================================================
+   DESPAMIFY POPUP (floating panel)
+   ============================================================ */
+#ds-popup{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  width:300px;
+  background:#0d0d0f;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,106,0,.08);
+  overflow:hidden;
+  font-family:'Syne',sans-serif;
+  color:#f0f0f5;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+#ds-popup .ds-header{
+  padding:16px 18px 14px;
+  background:linear-gradient(160deg,#18181e,#0d0d0f);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  position:relative;overflow:hidden;
+}
+#ds-popup .ds-header::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(255,106,0,.18),transparent 70%);pointer-events:none}
+#ds-popup .ds-logo-row{display:flex;align-items:center;justify-content:space-between}
+#ds-popup .ds-logo{display:flex;align-items:center;gap:10px}
+#ds-popup .ds-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#ff6a00,#ee0979);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 14px rgba(255,106,0,.4)}
+#ds-popup .ds-title{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1}
+#ds-popup .ds-sub{font-size:9px;color:#6b6b7e;font-family:'Space Mono',monospace;letter-spacing:.08em}
+#ds-popup .ds-status{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid transparent;transition:all .3s}
+#ds-popup .ds-status.on{background:rgba(0,208,132,.12);color:#00d084;border-color:rgba(0,208,132,.25)}
+#ds-popup .ds-status.off{background:rgba(255,59,107,.12);color:#ff3b6b;border-color:rgba(255,59,107,.25)}
+#ds-popup .ds-dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#ds-popup .ds-status.off .ds-dot{animation:none}
+
+#ds-popup .ds-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+
+/* Stats */
+#ds-popup .ds-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ds-popup .ds-stat{background:#16161a;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;position:relative;overflow:hidden;transition:border-color .2s}
+#ds-popup .ds-stat:hover{border-color:rgba(255,106,0,.2)}
+#ds-popup .ds-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ff6a00,#ee0979);opacity:.7}
+#ds-popup .ds-stat-label{font-size:9px;font-family:'Space Mono',monospace;color:#6b6b7e;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+#ds-popup .ds-stat-val{font-size:26px;font-weight:800;color:#ff6a00;line-height:1;transition:transform .15s}
+#ds-popup .ds-stat-val.bump{transform:scale(1.2)}
+#ds-popup .ds-stat-icon{position:absolute;top:10px;right:10px;font-size:18px;opacity:.2}
+
+/* Mode tabs */
+#ds-popup .ds-section-label{font-size:9px;font-family:'Space Mono',monospace;color:#6b6b7e;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+#ds-popup .ds-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:#0d0d0f;padding:3px;border-radius:10px}
+#ds-popup .ds-mode{padding:7px 4px;border-radius:7px;border:none;background:transparent;color:#6b6b7e;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+#ds-popup .ds-mode .ds-mode-icon{font-size:15px}
+#ds-popup .ds-mode:hover{color:#f0f0f5;background:#1e1e24}
+#ds-popup .ds-mode.active{background:#ff6a00;color:#fff;box-shadow:0 2px 12px rgba(255,106,0,.4)}
+
+/* Power toggle */
+#ds-popup .ds-main-toggle{background:#16161a;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;transition:border-color .3s,background .3s}
+#ds-popup .ds-main-toggle.on{border-color:rgba(0,208,132,.2);background:linear-gradient(135deg,#16161a,#161e1a)}
+#ds-popup .ds-toggle-info .ds-toggle-title{font-size:13px;font-weight:700;color:#f0f0f5}
+#ds-popup .ds-toggle-info .ds-toggle-sub{font-size:10px;color:#6b6b7e;font-family:'Space Mono',monospace}
+
+/* Switch */
+.ds-switch{position:relative;width:48px;height:28px;flex-shrink:0}
+.ds-switch input{display:none}
+.ds-track{position:absolute;inset:0;background:#1e1e24;border:1px solid rgba(255,255,255,.07);border-radius:50px;cursor:pointer;transition:all .3s}
+.ds-track::after{content:'';position:absolute;left:4px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:#6b6b7e;border-radius:50%;transition:all .3s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ds-switch input:checked + .ds-track{background:rgba(0,208,132,.15);border-color:#00d084}
+.ds-switch input:checked + .ds-track::after{left:calc(100% - 22px);background:#00d084;box-shadow:0 2px 10px rgba(0,208,132,.5)}
+
+/* Footer */
+#ds-popup .ds-footer{padding:8px 14px 12px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.06)}
+#ds-popup .ds-brand{font-size:9px;color:#6b6b7e;font-family:'Space Mono',monospace}
+#ds-popup .ds-brand span{color:#ff6a00}
+#ds-popup .ds-reset{font-size:9px;font-family:'Space Mono',monospace;color:#6b6b7e;background:none;border:1px solid rgba(255,255,255,.07);padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .2s}
+#ds-popup .ds-reset:hover{border-color:#ff6a00;color:#ff6a00}
+
+/* Collapse button */
+#ds-popup .ds-collapse{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(255,255,255,.06);color:#6b6b7e;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:1}
+#ds-popup .ds-collapse:hover{background:rgba(255,255,255,.12);color:#f0f0f5}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">🌊 Vibe</div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Explore</a>
+      <a href="#">Notifications</a>
+    </div>
+    <div class="nav-avatar">AJ</div>
+  </div>
+</nav>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Left sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-avatar">AJ</div>
+      <div class="sidebar-name">Alex Johnson</div>
+      <div class="sidebar-handle">@alexj</div>
+      <div class="sidebar-stats">
+        <div><strong>248</strong><span>posts</span></div>
+        <div><strong>1.4k</strong><span>followers</span></div>
+        <div><strong>312</strong><span>following</span></div>
+      </div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-section-title">Trending</div>
+      <ul class="trending-list">
+        <li>#AIArt</li><li>#Photography</li>
+        <li>#MidjourneyV7</li><li>#Travel2026</li><li>#ChatGPT</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Feed -->
+  <main class="feed" id="feed">
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#7c5cbf">MR</div>
+        <div class="post-meta"><span class="username">Maya Rivera</span><span class="handle">@mayarivera · 2h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">Golden hour at the lake today. Sometimes you just need to sit and breathe. 🌅</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600&q=80" alt="Lake at golden hour" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 312</button><button class="reaction-btn">💬 24</button><button class="reaction-btn">🔁 18</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#e25c3b">TK</div>
+        <div class="post-meta"><span class="username">TechKreator</span><span class="handle">@techkreator · 3h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">Just generated this fantasy castle using Midjourney v6 prompt! The lighting is insane 🏰✨ #AIArt #Midjourney</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80" alt="Fantasy AI castle" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 1.2k</button><button class="reaction-btn">💬 89</button><button class="reaction-btn">🔁 203</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#2e86ab">JL</div>
+        <div class="post-meta"><span class="username">Jamie Lee</span><span class="handle">@jamielee · 5h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">My sourdough game is getting serious. Third attempt and it actually rose this time! 🍞🎉</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80" alt="Sourdough bread" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 87</button><button class="reaction-btn">💬 14</button><button class="reaction-btn">🔁 5</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#ff6b6b">SV</div>
+        <div class="post-meta"><span class="username">SynthVision</span><span class="handle">@synthvision · 6h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">This AI generated portrait took me 4 hours of prompting in ChatGPT + DALL·E 3. Worth every second 🤖🎨 #AIGenerated #DigitalArt</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600&q=80" alt="AI generated portrait" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 4.5k</button><button class="reaction-btn">💬 342</button><button class="reaction-btn">🔁 891</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#20bf6b">PD</div>
+        <div class="post-meta"><span class="username">Pedro Díaz</span><span class="handle">@pedrodiaz · 8h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">Morning run through the park. 10k done. Body said no, mind said yes. 💪🌿</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80" alt="Morning run" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 203</button><button class="reaction-btn">💬 31</button><button class="reaction-btn">🔁 12</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#a55eea">NX</div>
+        <div class="post-meta"><span class="username">NexaCreative</span><span class="handle">@nexacreative · 10h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">Stable Diffusion + ControlNet workflow I've been refining for months. Full AI pipeline, no real photos used! Drop a 🔥 if you want the prompt. #StableDiffusion #AIArt #Generated</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1525438160292-a4a860951216?w=600&q=80" alt="AI artwork" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 7.1k</button><button class="reaction-btn">💬 512</button><button class="reaction-btn">🔁 1.4k</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#f7b731">CS</div>
+        <div class="post-meta"><span class="username">Chloe Sun</span><span class="handle">@chloesun · 12h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">Found a hidden cat café in Tokyo. I am never leaving. 🐱☕</p>
+        <div class="post-image-wrap"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=80" alt="Cat café" loading="lazy"></div>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 1.8k</button><button class="reaction-btn">💬 147</button><button class="reaction-btn">🔁 89</button>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-header">
+        <div class="avatar" style="background:#3867d6">AW</div>
+        <div class="post-meta"><span class="username">AIWatcher</span><span class="handle">@aiwatcher · 14h</span></div>
+        <div class="post-options">···</div>
+      </div>
+      <div class="post-body">
+        <p class="caption">I asked ChatGPT to write my entire quarterly report and my boss said it was the best one I've ever submitted 😭 #ChatGPT #OpenAI #AITools</p>
+      </div>
+      <div class="post-footer">
+        <button class="reaction-btn">❤️ 924</button><button class="reaction-btn">💬 208</button><button class="reaction-btn">🔁 445</button>
+      </div>
+    </article>
+
+    <div class="load-more-wrap">
+      <button class="load-more-btn" id="loadMoreBtn">
+        <span>Load More Posts</span> <span>↓</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Right sidebar -->
+  <aside class="right-sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-section-title">Who to Follow</div>
+      <div class="follow-list">
+        <div class="follow-item">
+          <div class="avatar sm" style="background:#e91e8c">PX</div>
+          <div class="follow-info"><span class="username">PixelDreams</span><span class="handle">@pixeldreams</span></div>
+          <button class="follow-btn">Follow</button>
+        </div>
+        <div class="follow-item">
+          <div class="avatar sm" style="background:#00897b">NR</div>
+          <div class="follow-info"><span class="username">Nadia R.</span><span class="handle">@nadiar</span></div>
+          <button class="follow-btn">Follow</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ============================================================
+     DESPAMIFY FLOATING POPUP (simulates extension popup)
+     ============================================================ -->
+<div id="ds-popup">
+  <!-- Header -->
+  <div class="ds-header">
+    <div class="ds-logo-row">
+      <div class="ds-logo">
+        <div class="ds-logo-icon">🛡️</div>
+        <div>
+          <div class="ds-title">Despamify</div>
+          <div class="ds-sub">AI SPAM FILTER v1.0</div>
+        </div>
+      </div>
+      <div class="ds-status on" id="dsStatus">
+        <div class="ds-dot"></div>
+        <span id="dsStatusText">ACTIVE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="ds-body">
+
+    <!-- Stats -->
+    <div class="ds-stats">
+      <div class="ds-stat">
+        <div class="ds-stat-label">Spam Blocked</div>
+        <div class="ds-stat-val" id="dsSpam">0</div>
+        <div class="ds-stat-icon">🚫</div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-label">Images Filtered</div>
+        <div class="ds-stat-val" id="dsImages">0</div>
+        <div class="ds-stat-icon">🖼️</div>
+      </div>
+    </div>
+
+    <!-- Mode -->
+    <div>
+      <div class="ds-section-label">Filter Mode</div>
+      <div class="ds-modes">
+        <button class="ds-mode active" data-mode="blur"><span class="ds-mode-icon">🌫️</span>Blur</button>
+        <button class="ds-mode" data-mode="hide"><span class="ds-mode-icon">🙈</span>Hide</button>
+        <button class="ds-mode" data-mode="highlight"><span class="ds-mode-icon">⚠️</span>Flag</button>
+      </div>
+    </div>
+
+    <!-- Power -->
+    <div class="ds-main-toggle on" id="dsMainCard">
+      <div class="ds-toggle-info">
+        <div class="ds-toggle-title">Protection</div>
+        <div class="ds-toggle-sub" id="dsToggleSub">Filtering active</div>
+      </div>
+      <label class="ds-switch">
+        <input type="checkbox" id="dsPower" checked>
+        <div class="ds-track"></div>
+      </label>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="ds-footer">
+    <div class="ds-brand">Made with ❤️ by <span>Despamify</span></div>
+    <button class="ds-reset" id="dsReset">Reset Stats</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DESPAMIFY — Embedded engine (no extension required for demo)
+// ============================================================
+
+const AI_KEYWORDS = [
+  "ai","a.i.","artificial intelligence","generated","ai-generated",
+  "midjourney","mid journey","chatgpt","chat gpt","dall·e","dalle",
+  "dall-e","stable diffusion","stablediffusion","gpt-4","gpt4",
+  "openai","sora","gemini"
+];
+
+let settings = { enabled: true, mode: "blur" };
+let stats = { spamBlocked: 0, imagesFiltered: 0 };
+
+function containsAI(text) {
+  const l = text.toLowerCase();
+  return AI_KEYWORDS.some(k => l.includes(k));
+}
+
+function isAIPost(post) {
+  const text = post.innerText || "";
+  const alts  = [...post.querySelectorAll("img")].map(i => i.alt||"").join(" ");
+  return containsAI(text + " " + alts);
+}
+
+// ── Blur ──────────────────────────────────────────────────────
+function blurImage(img) {
+  if (img.dataset.dsBlurred) return;
+  img.dataset.dsBlurred = "1";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "despamify-img-wrapper";
+  img.parentNode.insertBefore(wrapper, img);
+  wrapper.appendChild(img);
+  img.classList.add("despamify-blurred");
+
+  const overlay = document.createElement("div");
+  overlay.className = "despamify-overlay";
+  overlay.innerHTML = `
+    <div class="despamify-badge">
+      <span class="despamify-badge-icon">🤖</span>
+      <span class="despamify-badge-text">AI DETECTED</span>
+    </div>
+    <p class="despamify-hint">Hover to reveal</p>`;
+  wrapper.appendChild(overlay);
+}
+
+function addPostBadge(post) {
+  if (post.querySelector(".despamify-post-badge")) return;
+  const b = document.createElement("div");
+  b.className = "despamify-post-badge";
+  b.textContent = "🤖 AI Content";
+  post.querySelector(".post-body").appendChild(b);
+}
+
+function addHighlightBadge(post) {
+  if (post.querySelector(".despamify-highlight-badge")) return;
+  const b = document.createElement("div");
+  b.className = "despamify-highlight-badge";
+  b.textContent = "⚠️ Possible AI";
+  post.querySelector(".post-body").appendChild(b);
+}
+
+// ── Clear ────────────────────────────────────────────────────
+function clearPost(post) {
+  post.style.display = "";
+  post.classList.remove("despamify-highlight");
+  post.querySelectorAll(".despamify-post-badge,.despamify-highlight-badge").forEach(e => e.remove());
+  post.querySelectorAll(".despamify-img-wrapper").forEach(wrapper => {
+    const img = wrapper.querySelector("img");
+    if (img) {
+      img.classList.remove("despamify-blurred");
+      delete img.dataset.dsBlurred;
+      wrapper.replaceWith(img);
+    } else wrapper.remove();
+  });
+}
+
+// ── Apply ────────────────────────────────────────────────────
+function applyFilter(post, mode) {
+  clearPost(post);
+  if (mode === "hide") { post.style.display = "none"; return; }
+  if (mode === "highlight") { post.classList.add("despamify-highlight"); addHighlightBadge(post); return; }
+  // blur
+  const imgs = post.querySelectorAll("img");
+  if (imgs.length) {
+    stats.imagesFiltered += imgs.length;
+    imgs.forEach(blurImage);
+  } else {
+    post.classList.add("despamify-highlight");
+  }
+  addPostBadge(post);
+}
+
+// ── Process ──────────────────────────────────────────────────
+function processPost(post) {
+  if (post.dataset.dsProcessed === "1") return;
+  post.dataset.dsProcessed = "1";
+  if (!settings.enabled || !isAIPost(post)) return;
+  stats.spamBlocked++;
+  applyFilter(post, settings.mode);
+  updateStats();
+}
+
+function reprocessAll() {
+  stats = { spamBlocked: 0, imagesFiltered: 0 };
+  document.querySelectorAll(".post").forEach(p => {
+    p.dataset.dsProcessed = "";
+    clearPost(p);
+  });
+  if (settings.enabled) {
+    document.querySelectorAll(".post").forEach(processPost);
+  }
+  updateStats();
+}
+
+function scanPage() {
+  document.querySelectorAll(".post").forEach(processPost);
+}
+
+// ── MutationObserver ─────────────────────────────────────────
+const observer = new MutationObserver(muts => {
+  muts.forEach(m => {
+    m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches && n.matches(".post")) processPost(n);
+      n.querySelectorAll && n.querySelectorAll(".post").forEach(processPost);
+    });
+  });
+});
+observer.observe(document.getElementById("feed"), { childList: true, subtree: true });
+
+// ── UI ───────────────────────────────────────────────────────
+function animateTo(el, target) {
+  const start = parseInt(el.textContent) || 0;
+  if (start === target) return;
+  const t0 = performance.now();
+  const dur = 500;
+  function step(now) {
+    const t = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(start + (target - start) * e);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(step);
+  el.classList.add("bump");
+  setTimeout(() => el.classList.remove("bump"), 200);
+}
+
+function updateStats() {
+  animateTo(document.getElementById("dsSpam"),   stats.spamBlocked);
+  animateTo(document.getElementById("dsImages"), stats.imagesFiltered);
+}
+
+function updateStatusUI() {
+  const pill = document.getElementById("dsStatus");
+  const txt  = document.getElementById("dsStatusText");
+  const card = document.getElementById("dsMainCard");
+  const sub  = document.getElementById("dsToggleSub");
+
+  if (settings.enabled) {
+    pill.className = "ds-status on"; txt.textContent = "ACTIVE";
+    card.className = "ds-main-toggle on"; sub.textContent = "Filtering active";
+  } else {
+    pill.className = "ds-status off"; txt.textContent = "PAUSED";
+    card.className = "ds-main-toggle"; sub.textContent = "Protection off";
+  }
+}
+
+// ── Controls ─────────────────────────────────────────────────
+document.getElementById("dsPower").addEventListener("change", e => {
+  settings.enabled = e.target.checked;
+  updateStatusUI();
+  reprocessAll();
+});
+
+document.querySelectorAll(".ds-mode").forEach(btn => {
+  btn.addEventListener("click", () => {
+    settings.mode = btn.dataset.mode;
+    document.querySelectorAll(".ds-mode").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    reprocessAll();
+  });
+});
+
+document.getElementById("dsReset").addEventListener("click", () => {
+  stats = { spamBlocked: 0, imagesFiltered: 0 };
+  updateStats();
+});
+
+// ── Load More ────────────────────────────────────────────────
+const EXTRA = [
+  { initials:"LB", bg:"#5c7cfa", name:"Lena Björk", handle:"@lenabjork", time:"16h",
+    caption:"Weekend hike in the mountains. No filter, no AI — just me, my boots, and way too many granola bars. 🏔️❤️",
+    image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80", likes:"432", comments:"41", reposts:"27" },
+  { initials:"DM", bg:"#f6511d", name:"DigitalMuse", handle:"@digitalmuse", time:"17h",
+    caption:"This was 100% made with AI — Midjourney + upscaled with Topaz. The concept: 'futuristic Tokyo rain at night'. 40 iterations. #Midjourney #AIArt #Generated",
+    image:"https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80", likes:"11.2k", comments:"934", reposts:"2.3k" },
+  { initials:"RM", bg:"#0ca678", name:"Rosa Martinez", handle:"@rosamartinez", time:"18h",
+    caption:"Farmers market haul! Peaches, plums, heirloom tomatoes. Summer cooking is the best cooking. 🍑🍅",
+    image:"https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&q=80", likes:"256", comments:"33", reposts:"14" },
+  { initials:"AI", bg:"#7950f2", name:"ArtIntelligence", handle:"@artintelligence", time:"20h",
+    caption:"New drop: 50 AI generated wallpapers — ChatGPT + DALL·E 3 prompts I've been perfecting for 6 months. Link in bio! #AIArt #DALLE #ChatGPT",
+    image:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80", likes:"8.9k", comments:"712", reposts:"3.1k" },
+  { initials:"KW", bg:"#e64980", name:"Kim Wong", handle:"@kimwong", time:"22h",
+    caption:"My cat Mochi discovered the laundry basket and now considers it his permanent residence. Rent negotiations ongoing. 🐈",
+    image:"https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&q=80", likes:"3.4k", comments:"189", reposts:"445" },
+  { initials:"GP", bg:"#1c7ed6", name:"PromptGuru", handle:"@promptguru", time:"1d",
+    caption:"Stop saying AI can't make realistic hands. Here's my Midjourney v7 test — zero post-processing. The game has changed. #Midjourney #AIGenerated",
+    image:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80", likes:"22.1k", comments:"1.8k", reposts:"5.6k" }
+];
+
+let loadIdx = 0;
+function makeSkeleton() {
+  const d = document.createElement("div");
+  d.className = "skeleton-post";
+  d.innerHTML = `<div class="skel-header"><div class="skeleton skel-avatar"></div><div class="skel-meta"><div class="skeleton skel-name"></div><div class="skeleton skel-handle"></div></div></div><div class="skeleton skel-caption"></div><div class="skeleton skel-caption-short"></div><div class="skeleton skel-image"></div>`;
+  return d;
+}
+function makePost(p, delay) {
+  const a = document.createElement("article");
+  a.className = "post";
+  a.style.animationDelay = delay + "ms";
+  a.innerHTML = `
+    <div class="post-header">
+      <div class="avatar" style="background:${p.bg}">${p.initials}</div>
+      <div class="post-meta"><span class="username">${p.name}</span><span class="handle">${p.handle} · ${p.time}</span></div>
+      <div class="post-options">···</div>
+    </div>
+    <div class="post-body">
+      <p class="caption">${p.caption}</p>
+      ${p.image ? `<div class="post-image-wrap"><img src="${p.image}" alt="${p.initials} photo" loading="lazy"></div>` : ""}
+    </div>
+    <div class="post-footer">
+      <button class="reaction-btn">❤️ ${p.likes}</button>
+      <button class="reaction-btn">💬 ${p.comments}</button>
+      <button class="reaction-btn">🔁 ${p.reposts}</button>
+    </div>`;
+  return a;
+}
+
+document.getElementById("loadMoreBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("loadMoreBtn");
+  const feed = document.getElementById("feed");
+  const wrap = feed.querySelector(".load-more-wrap");
+  if (loadIdx >= EXTRA.length) return;
+
+  btn.disabled = true; btn.querySelector("span").textContent = "Loading...";
+  const skels = [makeSkeleton(), makeSkeleton()];
+  skels.forEach(s => feed.insertBefore(s, wrap));
+  await new Promise(r => setTimeout(r, 900));
+  skels.forEach(s => s.remove());
+
+  const batch = EXTRA.slice(loadIdx, loadIdx + 2);
+  batch.forEach((p, i) => feed.insertBefore(makePost(p, i * 80), wrap));
+  loadIdx += 2;
+
+  btn.disabled = false;
+  btn.querySelector("span").textContent = loadIdx >= EXTRA.length ? "You're all caught up! 🎉" : "Load More Posts";
+  if (loadIdx >= EXTRA.length) btn.disabled = true;
+});
+
+// ── Boot ─────────────────────────────────────────────────────
+scanPage();
+updateStats();
+updateStatusUI();
+</script>
+</body>
+</html>
